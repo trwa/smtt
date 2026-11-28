@@ -1,0 +1,43 @@
+{
+  fill: none;
+  direction: column;
+  gap: 50;
+  |u::box| { fill: #cfe5e5; stroke: #222222; color: #111111; radius: 12; gap: 7; padding: 12 16; }
+  |scr::box| { fill: #b07de0; stroke: #b07de0; color: #ffffff; radius: 14; padding: 3 10; }
+  |dat::box| { fill: #8fa9e0; stroke: #8fa9e0; color: #111111; radius: 14; padding: 3 10; }
+  |ast::box| { fill: #cccccc; stroke: #cccccc; color: #111111; radius: 14; padding: 3 10; }
+  |tx::rect| { fill: #c8c8c8; stroke: #222222; color: #111111; padding: 14 22; gap: 8; }
+  |op::box| { fill: #f2f2f2; stroke: #222222; color: #111111; radius: 10; padding: 5 10; }
+  |idle::box| { fill: #e9f2f2; stroke: #777777; stroke-style: dashed; color: #555555; radius: 12; gap: 7; padding: 12 16; }
+  |scr2::box| { fill: #dcc6f2; stroke: #dcc6f2; color: #444444; radius: 14; padding: 3 10; }
+  |dat2::box| { fill: #cad7f2; stroke: #cad7f2; color: #444444; radius: 14; padding: 3 10; }
+  |ast2::box| { fill: #e4e4e4; stroke: #e4e4e4; color: #444444; radius: 14; padding: 3 10; }
+  |memo::box| { fill: #fff6cc; stroke: #222222; color: #111111; radius: 6; padding: 5 10; }
+}
+|row| { gap: 60; align: center; } [
+  |column| { gap: 50; } [
+    |u#c| "Chunk of k" [
+      |scr| "Script: App"
+      |dat| "Datum: your data for k"
+      |ast| "Assets: Tag[k] + ada"
+    ]
+    |tx#t| "Tx: burn k, tombstone" [
+      |op| "Spend chunk of k: App checks the chunk may end"
+      |op| "Burn -1 Tag[k] with Minter: the holder of Tag[k] withdraws, no interval"
+      |op| "Withdraw from App: App approves the burn of k"
+    ]
+    |u#o| "Change" [
+      |ast| "Assets: the ada of the chunk"
+    ]
+  ]
+  |column| { gap: 10; } [
+    |idle#i| "Interval [lo, hi], not spent" [
+      |scr2| "Script: Index"
+      |dat2| "Datum: names {k1, k}, app App, minter Minter"
+      |ast2| "Assets: Bound[lo] + Bound[hi] + ada"
+    ]
+    |memo| "k stays in names, a tombstone:\nTag[k] can never be minted again"
+  ]
+]
+c -> t
+t -> o

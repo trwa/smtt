@@ -1,0 +1,10 @@
+{
+  "name": "prose-gate",
+  "private": true,
+  "description": "Pinned cspell, its dictionaries and markdownlint-cli2 for the prose gate (scripts/prose/Taskfile.yml) and the commit-msg hook",
+  "devDependencies": {
+    "@cspell/dict-it-it": "3.1.7",
+    "cspell": "10.4.0",
+    "markdownlint-cli2": "0.24.0"
+  }
+}

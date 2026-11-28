@@ -1,0 +1,98 @@
+version: "3"
+
+# The prose gate: dashes, Markdown lint, spelling, style, .editorconfig and local links.
+#
+# The including Taskfile names it `prose` and may pass PROSE_EXCLUDE, an extended regular
+# expression of the tracked paths the gate skips (generated output, vendored text). Every check
+# reads the tracked files only, so untracked files never fail it.
+
+vars:
+  EXCLUDE: '{{.PROSE_EXCLUDE | default "^$"}}'
+  BIN: scripts/prose/node_modules/.bin
+
+tasks:
+  check:
+    desc: "The prose gate: dashes, Markdown lint, spelling, style, .editorconfig, local links"
+    cmds:
+      - task: dashes
+      - task: markdown
+      - task: spelling
+      - task: vale
+      - task: editorconfig
+      - task: links
+
+  dashes:
+    desc: No em-dash or en-dash in any tracked text file (a patch keeps the upstream text)
+    cmds:
+      - |
+        set -euo pipefail
+        found=$(git ls-files -z | grep -zvE '{{.EXCLUDE}}' | grep -zvE '\.patch$' \
+          | xargs -0 -r grep -nIP --directories=skip '[\x{2013}\x{2014}]' -- || true)
+        if [ -n "$found" ]; then
+          echo "$found"
+          echo "em-dash or en-dash found: use a comma, a colon, parentheses or 'to'" >&2
+          exit 1
+        fi
+
+  markdown:
+    desc: markdownlint over the tracked Markdown (.markdownlint-cli2.yaml)
+    deps: [tools]
+    cmds:
+      - git ls-files -z '*.md' | grep -zvE '{{.EXCLUDE}}' | xargs -0 -r {{.BIN}}/markdownlint-cli2
+
+  spelling:
+    desc: cspell over every tracked file (cspell.config.yaml, words in cspell-words.txt)
+    deps: [tools]
+    cmds:
+      # The explicit --config keeps a cspell.config.yaml deeper in the tree (a template) from
+      # replacing this one for the files below it.
+      - >-
+        git ls-files -z | grep -zvE '{{.EXCLUDE}}'
+        | xargs -0 -r {{.BIN}}/cspell --config cspell.config.yaml --no-progress --no-summary --no-must-find-files
+
+  vale:
+    desc: Vale over the tracked Markdown (.vale.ini, the rules in .vale/styles)
+    cmds:
+      - git ls-files -z '*.md' | grep -zvE '{{.EXCLUDE}}' | xargs -0 -r mise exec -- vale --no-wrap --config .vale.ini
+
+  editorconfig:
+    desc: Every tracked file follows .editorconfig (editorconfig-checker, .editorconfig-checker.json)
+    cmds:
+      - git ls-files -z | grep -zvE '{{.EXCLUDE}}' | xargs -0 -r mise exec -- ec
+
+  links:
+    desc: The local links and anchors of the Markdown resolve (lychee offline)
+    cmds:
+      - >-
+        git ls-files -z '*.md' | grep -zvE '{{.EXCLUDE}}'
+        | xargs -0 -r mise exec -- lychee --offline --no-progress --include-fragments
+
+  links:online:
+    desc: The external links of the Markdown too (needs the network, not part of the gate)
+    cmds:
+      - >-
+        git ls-files -z '*.md' | grep -zvE '{{.EXCLUDE}}'
+        | xargs -0 -r mise exec -- lychee --no-progress --include-fragments
+
+  commit-msg:
+    desc: "The commit-msg rules, run by the hook: task prose:commit-msg -- <message file>"
+    deps: [tools]
+    cmds:
+      - |
+        set -euo pipefail
+        msg={{.CLI_ARGS | shellQuote}}
+        # Spelling first; comment lines and the scissors part are left out.
+        if ! sed -e '/^# -\{24\} >8 -\{24\}$/,$d' -e '/^#/d' "$msg" \
+          | {{.BIN}}/cspell --config cspell.config.yaml --no-progress --no-summary stdin; then
+          echo "commit-msg: unknown word in the message: fix it, or add a real word to cspell-words.txt" >&2
+          exit 1
+        fi
+        # Conventional Commits, no agent attribution, no em or en dash, the body layout.
+        python3 -I scripts/check/commit_msg.py "$msg"
+
+  tools:
+    desc: Install the pinned cspell and markdownlint-cli2 (scripts/prose/package.json)
+    status:
+      - test -d scripts/prose/node_modules
+    cmds:
+      - npm ci --prefix scripts/prose --silent --no-audit --no-fund

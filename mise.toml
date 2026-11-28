@@ -1,0 +1,9 @@
+# The JDK and sbt of the build, then the tools of the prose gate, all pinned.
+[tools]
+java = "temurin-21"
+sbt = "1"
+"aqua:go-task/task" = "3.51"
+"aqua:editorconfig-checker/editorconfig-checker" = "3.6.0"
+"aqua:lycheeverse/lychee" = "0.24.1"
+"aqua:errata-ai/vale" = "3.28.0"
+"cargo:lini" = "1.1.1"

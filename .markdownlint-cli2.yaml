@@ -1,0 +1,26 @@
+# markdownlint-cli2 rules. Enforced by `task prose:markdown`, which passes the tracked Markdown on
+# the command line, so no globs or exclusions live here.
+#
+# Structural and rendering rules are strict (fenced-code language, no space in code, blank lines
+# around lists and fences, bare URLs, final newline). MD013 has a generous budget so dense
+# reference prose fits without machine reflow, while it still catches malformed lines; tables and
+# code blocks are left out of it.
+
+noBanner: true
+noProgress: true
+
+config:
+  MD013:
+    line_length: 200
+    code_blocks: false
+    tables: false
+    headings: true
+  MD024:
+    allow_different_nesting: true
+  MD033: false     # inline HTML is fine where needed
+  # MD038 misfires on `a`, `b` comma-separated inline code, a common valid pattern (pipes inside
+  # table cells included).
+  MD038: false
+  MD041: false     # files need not start with an H1
+  MD056: false     # tables render fluidly; column counts are not policed
+  MD060: false     # table pipe padding is a personal style, not an error

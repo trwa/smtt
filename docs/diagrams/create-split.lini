@@ -1,0 +1,61 @@
+{
+  fill: none;
+  direction: column;
+  gap: 50;
+  |u::box| { fill: #cfe5e5; stroke: #222222; color: #111111; radius: 12; gap: 7; padding: 12 16; }
+  |scr::box| { fill: #b07de0; stroke: #b07de0; color: #ffffff; radius: 14; padding: 3 10; }
+  |dat::box| { fill: #8fa9e0; stroke: #8fa9e0; color: #111111; radius: 14; padding: 3 10; }
+  |ast::box| { fill: #cccccc; stroke: #cccccc; color: #111111; radius: 14; padding: 3 10; }
+  |tx::rect| { fill: #c8c8c8; stroke: #222222; color: #111111; padding: 14 22; gap: 8; }
+  |op::box| { fill: #f2f2f2; stroke: #222222; color: #111111; radius: 10; padding: 5 10; }
+}
+|row| [
+  |u#i0| "Interval [0, n-1]" [
+    |scr| "Script: Index"
+    |dat| "Datum: names {k1, k2, k4}, app App, minter Minter"
+    |ast| "Assets: Bound[0] + Bound[n-1] + ada"
+  ]
+]
+|row| [
+  |tx#t1| "Tx: create k3" [
+    |op| "Spend interval [0, n-1]: Index checks only its names change"
+    |op| "Mint +1 Tag[k3] with Minter: k3 in range and not in names"
+    |op| "Withdraw from App: App approves k3 and its chunk"
+  ]
+]
+|row| { gap: 40; } [
+  |u#i1| "Interval [0, n-1]" [
+    |scr| "Script: Index"
+    |dat| "Datum: names {k1, k2, k3, k4}, app App, minter Minter"
+    |ast| "Assets: Bound[0] + Bound[n-1] + ada"
+  ]
+  |u#c1| "Chunk of k3" [
+    |scr| "Script: App"
+    |dat| "Datum: your data for k3"
+    |ast| "Assets: Tag[k3] + ada"
+  ]
+]
+|row| [
+  |tx#t2| "Tx': split the full interval (threshold 4)" [
+    |op| "Spend interval [0, n-1]: Index checks the two halves"
+    |op| "Mint +1 Bound[n/2 - 1] and +1 Bound[n/2] with Index"
+  ]
+]
+|row| { gap: 40; } [
+  |u#i2| "Interval [0, n/2 - 1]" [
+    |scr| "Script: Index"
+    |dat| "Datum: names {k1, k2}, app App, minter Minter"
+    |ast| "Assets: Bound[0] + Bound[n/2 - 1] + ada"
+  ]
+  |u#i3| "Interval [n/2, n-1]" [
+    |scr| "Script: Index"
+    |dat| "Datum: names {k3, k4}, app App, minter Minter"
+    |ast| "Assets: Bound[n/2] + Bound[n-1] + ada"
+  ]
+]
+i0 -> t1
+t1 -> i1
+t1 -> c1
+i1 -> t2
+t2 -> i2
+t2 -> i3

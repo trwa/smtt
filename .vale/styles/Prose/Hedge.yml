@@ -1,0 +1,8 @@
+# Hedges in a row: one hedge where there is real doubt is enough.
+extends: existence
+message: "'%s' stacks two hedges: keep one, where there is real doubt"
+level: error
+ignorecase: true
+tokens:
+  - (?:may|might|could) (?:potentially|possibly|perhaps)
+  - potrebbe (?:eventualmente|forse|potenzialmente)

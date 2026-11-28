@@ -1,0 +1,78 @@
+{
+  fill: none;
+  direction: column;
+  gap: 50;
+  |u::box| { fill: #cfe5e5; stroke: #222222; color: #111111; radius: 12; gap: 7; padding: 12 16; }
+  |scr::box| { fill: #b07de0; stroke: #b07de0; color: #ffffff; radius: 14; padding: 3 10; }
+  |dat::box| { fill: #8fa9e0; stroke: #8fa9e0; color: #111111; radius: 14; padding: 3 10; }
+  |bad::box| { fill: #2f3320; stroke: #2f3320; color: #ffffff; radius: 14; padding: 3 10; }
+  |ast::box| { fill: #cccccc; stroke: #cccccc; color: #111111; radius: 14; padding: 3 10; }
+  |tx::rect| { fill: #c8c8c8; stroke: #222222; color: #111111; padding: 14 22; gap: 8; }
+  |evil::rect| { fill: #2f3320; stroke: #222222; color: #ffffff; padding: 14 22; gap: 8; }
+  |op::box| { fill: #f2f2f2; stroke: #222222; color: #111111; radius: 10; padding: 5 10; }
+}
+|row| { gap: 40; } [
+  |u#a| "Chunk A" [
+    |scr| "Script: App"
+    |dat| "Datum: A (good)"
+    |ast| "Assets: A"
+  ]
+  |u#b| "Chunk B" [
+    |scr| "Script: App"
+    |dat| "Datum: B (good)"
+    |ast| "Assets: B"
+  ]
+]
+|row| { gap: 40; } [
+  |tx#t| "Tx: update A and B" [
+    |op| "Spend chunk A: App checks the update"
+    |op| "Spend chunk B: App checks the update"
+  ]
+  |evil#m| "Tx_m: forge a chunk" [
+    |op| "Pay to App a copy of B': no script runs"
+  ]
+]
+|row| { gap: 40; } [
+  |u#a1| "Chunk A'" [
+    |scr| "Script: App"
+    |dat| "Datum: A' (good)"
+    |ast| "Assets: A'"
+  ]
+  |u#b1| "Chunk B'" [
+    |scr| "Script: App"
+    |dat| "Datum: B' (good)"
+    |ast| "Assets: B'"
+  ]
+  |u#bm| "Chunk B'm" [
+    |scr| "Script: App"
+    |bad| "Datum: B'm (bad)"
+    |ast| "Assets: B'm"
+  ]
+]
+|row| [
+  |tx#t2| "Tx': update A' with B'm" [
+    |op| "Spend chunk A': App checks the update"
+    |op| "Spend chunk B'm: App cannot tell B'm from B'"
+  ]
+]
+|row| { gap: 40; } [
+  |u#a2| "Chunk A''" [
+    |scr| "Script: App"
+    |bad| "Datum: A'' (bad)"
+    |ast| "Assets: A''"
+  ]
+  |u#bm2| "Chunk B''m" [
+    |scr| "Script: App"
+    |bad| "Datum: B''m (bad)"
+    |ast| "Assets: B''m"
+  ]
+]
+a -> t
+b -> t
+t -> a1
+t -> b1
+m -> bm
+a1 -> t2
+bm -> t2
+t2 -> a2
+t2 -> bm2

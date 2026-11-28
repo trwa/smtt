@@ -1,0 +1,45 @@
+{
+  fill: none;
+  direction: column;
+  gap: 50;
+  |u::box| { fill: #cfe5e5; stroke: #222222; color: #111111; radius: 12; gap: 7; padding: 12 16; }
+  |scr::box| { fill: #b07de0; stroke: #b07de0; color: #ffffff; radius: 14; padding: 3 10; }
+  |dat::box| { fill: #8fa9e0; stroke: #8fa9e0; color: #111111; radius: 14; padding: 3 10; }
+  |ast::box| { fill: #cccccc; stroke: #cccccc; color: #111111; radius: 14; padding: 3 10; }
+  |tx::rect| { fill: #c8c8c8; stroke: #222222; color: #111111; padding: 14 22; gap: 8; }
+  |op::box| { fill: #f2f2f2; stroke: #222222; color: #111111; radius: 10; padding: 5 10; }
+}
+|row| { gap: 40; } [
+  |u#c| "Chunk of k" [
+    |scr| "Script: App"
+    |dat| "Datum: your data for k"
+    |ast| "Assets: Tag[k] + ada"
+  ]
+  |u#i0| "Interval [lo, hi]" [
+    |scr| "Script: Index"
+    |dat| "Datum: names {k1, k}, app App, minter Minter"
+    |ast| "Assets: Bound[lo] + Bound[hi] + ada"
+  ]
+]
+|row| [
+  |tx#t| "Tx: burn k, recycle" [
+    |op| "Spend chunk of k: App checks the chunk may end"
+    |op| "Spend interval [lo, hi]: Index checks only its names change"
+    |op| "Burn -1 Tag[k] with Minter: k leaves names, the holder of Tag[k] withdraws"
+    |op| "Withdraw from App: App approves the burn of k"
+  ]
+]
+|row| { gap: 40; } [
+  |u#i1| "Interval [lo, hi]" [
+    |scr| "Script: Index"
+    |dat| "Datum: names {k1}, app App, minter Minter"
+    |ast| "Assets: Bound[lo] + Bound[hi] + ada"
+  ]
+  |u#o| "Change" [
+    |ast| "Assets: the ada of the chunk"
+  ]
+]
+c -> t
+i0 -> t
+t -> i1
+t -> o

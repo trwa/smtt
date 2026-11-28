@@ -1,0 +1,21 @@
+# Editor settings every tracked file must follow: UTF-8, LF, two-space indent (four for Python
+# and MATLAB), a final newline, no trailing whitespace. Checked by editorconfig-checker
+# (.editorconfig-checker.json), so the rules hold even for editors that ignore this file.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[{*.py,*.m}]
+indent_size = 4
+
+[{Makefile,*.mk}]
+indent_style = tab
+
+[Caddyfile]
+indent_style = tab

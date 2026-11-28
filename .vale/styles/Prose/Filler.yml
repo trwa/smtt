@@ -1,0 +1,31 @@
+# Words of the trade that stand in for a plain word. Left out
+# on purpose: "key", "underscore", "landscape" and "in particolare", which technical text uses
+# in their literal sense (an API key, the _ character, page orientation, a narrowing).
+extends: existence
+message: "'%s' is filler: use the plain word, or drop it"
+level: error
+ignorecase: true
+tokens:
+  - delve[sd]?
+  - delving
+  - leverage[sd]?
+  - leveraging
+  - seamless
+  - seamlessly
+  - showcase[sd]?
+  - showcasing
+  - crucial
+  - crucially
+  - comprehensive
+  - robust
+  - robustly
+  - notably
+  - furthermore
+  - moreover
+  - additionally
+  - fondamentale
+  - fondamentali
+  - cruciale
+  - cruciali
+  - risulta essere
+  - risultano essere

@@ -1,0 +1,33 @@
+# cspell profile for code, docs and commit messages, in English, British English and Italian
+# (the Italian dictionary lets a quoted source in that language pass). Run by
+# `task prose:spelling` and the commit-msg hook through the pinned package in scripts/prose. A
+# real word the dictionaries do not know goes into cspell-words.txt; a typo gets fixed. A file
+# that holds no prose (secrets, tokens) opens with a `cspell:disable` comment, a single token gets
+# `cspell:ignore` in its file.
+version: "0.2"
+# Only this file: a cspell.config.yaml deeper in the tree would otherwise merge into it for the
+# files below it.
+noConfigSearch: true
+language: en,en-GB,it
+import:
+  - ./scripts/prose/node_modules/@cspell/dict-it-it/cspell-ext.json
+dictionaryDefinitions:
+  - name: project-words
+    path: ./cspell-words.txt
+    addWords: true
+dictionaries:
+  - project-words
+ignorePaths:
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/*.lock"
+  - "**/package-lock.json"
+  - "**/fixtures/**"
+  - "**/*.svg"
+  - "**/*.patch"
+  - "**/*.pdf"
+  - "**/*.png"
+  - "**/cspell-words.txt"
+ignoreRegExpList:
+  # LaTeX commands inside the Markdown math.
+  - "\\\\[a-zA-Z]+"

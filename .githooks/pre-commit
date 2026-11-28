@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Enabled with `task hooks:install` (git config core.hooksPath). On every commit: rejects a
+# partially staged file and an untracked file next to a staged one, because the gate reads the
+# working tree and it must equal what the commit holds; then runs `task check`.
+# Never bypass it with --no-verify.
+set -euo pipefail
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+unstaged=$(git diff --name-only)
+partial=$(comm -12 <(sort <<<"$staged") <(sort <<<"$unstaged") || true)
+if [ -n "$partial" ]; then
+  echo "pre-commit: these files have unstaged changes too, stage the whole file first:" >&2
+  echo "$partial" >&2
+  exit 1
+fi
+
+dirs=$(xargs -r -n1 dirname <<<"$staged" | sort -u)
+untracked=$(for d in $dirs; do
+  if [ "$d" = "." ]; then
+    git ls-files --others --exclude-standard -- ':(glob)*'
+  else
+    git ls-files --others --exclude-standard -- "$d"
+  fi
+done | sort -u)
+if [ -n "$untracked" ]; then
+  echo "pre-commit: untracked files sit next to the staged ones; the gate would check them but the" >&2
+  echo "commit would not hold them. Stage them, delete them, or add them to .gitignore:" >&2
+  echo "$untracked" >&2
+  exit 1
+fi
+
+exec mise exec -- task check

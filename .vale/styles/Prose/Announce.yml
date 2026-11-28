@@ -1,0 +1,18 @@
+# Openings that announce and closings that sum up, instead of saying the thing. Generated text
+# leans on them; plain prose just starts with the content.
+extends: existence
+message: "'%s' announces or sums up: start from the content"
+level: error
+ignorecase: true
+tokens:
+  - it is worth noting
+  - it is important to (?:note|remember|understand)
+  - it should be noted
+  - needless to say
+  - in this (?:section|document|chapter),? we will
+  - in conclusion
+  - to sum up
+  - plays? an? (?:vital|crucial|key|pivotal|central) role
+  - va sottolineato
+  - è importante (?:notare|sottolineare|ricordare)
+  - in conclusione

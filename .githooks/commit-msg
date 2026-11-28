@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Enabled with `task hooks:install` (git config core.hooksPath). The commit-msg rules:
+# spelling, Conventional Commits, no agent attribution, no em or en dash, the body layout.
+set -euo pipefail
+
+msg=$(realpath "$1")
+cd "$(git rev-parse --show-toplevel)"
+exec mise exec -- task prose:commit-msg -- "$msg"

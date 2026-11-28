@@ -1,0 +1,12 @@
+{
+  "Exclude": [
+    "package-lock\\.json$",
+    "\\.svg$",
+    "\\.patch$",
+    "\\.pdf$",
+    "\\.png$"
+  ],
+  "Disable": {
+    "IndentSize": true
+  }
+}

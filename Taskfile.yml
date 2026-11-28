@@ -1,0 +1,88 @@
+version: "3"
+
+includes:
+  # The prose gate (scripts/prose and the configs at the repository root). PROSE_EXCLUDE is an
+  # extended regular expression of the tracked paths the gate skips: LICENSE is the upstream
+  # Apache text.
+  prose:
+    taskfile: ./scripts/prose/Taskfile.yml
+    vars:
+      PROSE_EXCLUDE: '^LICENSE$'
+
+tasks:
+  check:
+    desc: The gate of every commit (the pre-commit hook runs it)
+    cmds:
+      - task: prose:check
+      - task: scala:rules
+      - task: scala:lint
+
+  check:strict:
+    desc: The definition of done, `task check`, the bench tests, then the tests with the coverage floor
+    cmds:
+      - task: check
+      - task: scala:bench
+      - task: scala:coverage
+
+  fix:
+    desc: The safe automatic fixes (scalafix, then scalafmt over what scalafix wrote)
+    cmds:
+      - >-
+        mise exec -- sbt scalafixAll scalafmtAll scalafmtSbt bench/scalafixAll bench/scalafmtAll
+        integration/scalafixAll integration/scalafmtAll
+
+  scala:rules:
+    desc: The rules no compiler option covers (scripts/check/scala_rules.py) and its tests
+    cmds:
+      - python3 -I -m unittest discover --quiet -s scripts/check -p 'test_*.py'
+      - python3 -I scripts/check/scala_rules.py
+
+  scala:lint:
+    desc: scalafmt, the strict compile (zero warnings) and scalafix, in check mode
+    cmds:
+      # Test/compile comes before scalafix, in each project: sbt-scalafix turns -Werror off for its
+      # own compile, so without it a warning would pass the gate.
+      - >-
+        mise exec -- sbt scalafmtCheckAll scalafmtSbtCheck Test/compile "scalafixAll --check"
+        bench/scalafmtCheckAll bench/Test/compile "bench/scalafixAll --check"
+        integration/scalafmtCheckAll integration/Test/compile "integration/scalafixAll --check"
+
+  scala:bench:
+    desc: The quick tests of the bench subproject (small workloads)
+    cmds:
+      # Before the coverage run, which cleans and instruments the root project: here the bench reuses
+      # the classes the lint step compiled.
+      - mise exec -- sbt bench/test
+
+  bench:
+    desc: Measure the costs and the comparison with the linked list, writing docs/*.md and docs/benchmarks.csv
+    cmds:
+      - mise exec -- sbt "bench/runMain smtt.bench.Compare"
+
+  it:preprod:
+    desc: >-
+      The voucher run on the preprod testnet through Blockfrost; needs SMTT_PREPROD_SKEY, SMTT_PREPROD_ADDRESS
+      and SMTT_BLOCKFROST_PREPROD in the environment, spends test ADA; not part of the gate
+    cmds:
+      - mise exec -- sbt integration/test
+
+  charts:
+    desc: Draw the README charts (docs/img) from docs/benchmarks.csv, with matplotlib; not part of the gate
+    cmds:
+      # Not isolated (-I): matplotlib may live in the user's site packages.
+      - python3 scripts/charts/plot.py
+
+  diagrams:
+    desc: Render docs/diagrams/*.lini to docs/img/diagrams/*-light.svg and *-dark.svg with lini; not part of the gate
+    cmds:
+      - mise exec -- scripts/diagrams.sh
+
+  scala:coverage:
+    desc: The tests from a clean build, statement coverage at least the floor in build.sbt
+    cmds:
+      - mise exec -- sbt clean coverage test coverageReport
+
+  hooks:install:
+    desc: Point git at the versioned hooks in .githooks
+    cmds:
+      - git config core.hooksPath .githooks
