@@ -58,7 +58,7 @@ tasks:
   editorconfig:
     desc: Every tracked file follows .editorconfig (editorconfig-checker, .editorconfig-checker.json)
     cmds:
-      - git ls-files -z | grep -zvE '{{.EXCLUDE}}' | xargs -0 -r mise exec -- ec
+      - git ls-files -z | grep -zvE '{{.EXCLUDE}}' | xargs -0 -r mise exec -- editorconfig-checker
 
   links:
     desc: The local links and anchors of the Markdown resolve (lychee offline)

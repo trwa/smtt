@@ -51,8 +51,8 @@ lazy val smtt = (project in file("."))
       "org.scalus" %% "scalus-cardano-ledger" % scalusVersion,
       "org.scalus" %% "scalus-testkit" % scalusVersion % Test,
       "org.scalatest" %% "scalatest" % "3.2.20" % Test,
-      "org.scalatestplus" %% "scalacheck-1-18" % "3.2.19.0" % Test,
-      "org.scalacheck" %% "scalacheck" % "1.19.0" % Test
+      "org.scalatestplus" %% "scalacheck-1-19" % "3.2.20.0" % Test,
+      "org.scalacheck" %% "scalacheck" % "1.20.0" % Test
     ),
     // The floor of statement coverage: raised when coverage rises, never lowered.
     coverageMinimumStmtTotal := 95,
