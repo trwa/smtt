@@ -1,8 +1,6 @@
-# Publishes the library to Maven Central when a version tag (v0.1.0, ...) is pushed: sbt-ci-release
-# signs the artifacts and uploads them to the Sonatype Central Portal; sbt-dynver takes the version
-# from the tag. It needs four repository secrets, which the owner of the Central namespace
-# io.github.trwa creates: PGP_SECRET (the base64 of the armored secret signing key), PGP_PASSPHRASE,
-# SONATYPE_USERNAME and SONATYPE_PASSWORD (a user token of the Central Portal).
+# Makes a GitHub Release when a version tag (v0.1.0, ...) is pushed, once the tag passes the gate.
+# Nothing is published to a package repository: a build depends on the tag as a source dependency
+# (README.md, Getting started).
 name: Release
 
 on:
@@ -10,24 +8,18 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          # sbt-dynver reads the tags to compute the version.
-          fetch-depth: 0
       # The JDK, sbt, task and the prose tools at the versions of mise.toml, as in ci.yml.
       - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
       - name: Gate
         run: mise exec -- task check:strict
-      - name: Publish
-        run: mise exec -- sbt ci-release
+      - name: Release
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
         env:
-          PGP_PASSPHRASE: ${{ secrets.PGP_PASSPHRASE }}
-          PGP_SECRET: ${{ secrets.PGP_SECRET }}
-          SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
-          SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}

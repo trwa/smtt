@@ -25,15 +25,20 @@ changes to its protocol and its minting:
 
 ## Getting started
 
-The first release, `0.1.0`, goes to Maven Central under `io.github.trwa`; until it is there, `sbt publishLocal` puts a
-snapshot in the local repository.
+SMTT is released as git tags on GitHub ([Releases](https://github.com/trwa/smtt/releases)), not on Maven Central. An
+sbt build depends on a tag as a source dependency: sbt clones it and compiles the library with the build, Scalus
+coming in as a transitive dependency.
 
 ```scala
-libraryDependencies += "io.github.trwa" %% "smtt" % "0.1.0"
+lazy val smtt = ProjectRef(uri("https://github.com/trwa/smtt.git#v0.1.0"), "smtt")
+
+lazy val root = (project in file(".")).dependsOn(smtt)
 ```
 
-It needs Scala 3.3 (the LTS line) and Scalus 1.5.0. To build it from source, [mise](https://mise.jdx.dev) installs
-the JDK (Temurin 21) and sbt at pinned versions: `mise install`, then `mise exec -- sbt test`.
+It needs Scala 3.3 (the LTS line) and Scalus 1.5.0; an App of your own, compiled to Plutus, also needs the Scalus
+compiler plugin in your build. `sbt publishLocal` in a clone puts `"io.github.trwa" %% "smtt" % "0.1.0"` in the local
+repository instead. To build it from source, [mise](https://mise.jdx.dev) installs the JDK (Temurin 21) and sbt at
+pinned versions: `mise install`, then `mise exec -- sbt test`.
 
 A family is created with its App, the script that decides who may add a name and what happens to
 each piece of state. App is parameterized by the family's policy id, and that id does not depend on App, so

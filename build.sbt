@@ -2,17 +2,15 @@ val scalusVersion = "1.5.0"
 
 ThisBuild / scalaVersion := "3.3.9"
 
-// The coordinates and the POM of Maven Central. sbt-ci-release publishes on a version tag, from the
-// GitHub workflow in .github/workflows/release.yml; sbt-dynver derives the version from git.
+// The coordinates of `sbt publishLocal`. Releases are git tags on GitHub, which a build uses as a
+// source dependency (README.md, Getting started); nothing is published to a repository.
+ThisBuild / version := "0.1.0"
 ThisBuild / organization := "io.github.trwa"
 ThisBuild / organizationName := "trwa"
 ThisBuild / homepage := Some(url("https://github.com/trwa/smtt"))
 ThisBuild / licenses := Seq("Apache-2.0" -> url("https://www.apache.org/licenses/LICENSE-2.0"))
 ThisBuild / scmInfo := Some(
   ScmInfo(url("https://github.com/trwa/smtt"), "scm:git:https://github.com/trwa/smtt.git")
-)
-ThisBuild / developers := List(
-  Developer("trwa", "Lorenzo Fanton", "dev@lorenzofanton.it", url("https://github.com/trwa"))
 )
 ThisBuild / description :=
   "Non-fungible tokens of one family, with names the user chooses, each minted at most once"

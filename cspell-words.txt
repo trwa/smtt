@@ -6,7 +6,6 @@ cachix
 cisose
 deinit
 docstrings
-dynver
 edgecolor
 facecolor
 Fanton
@@ -48,7 +47,6 @@ scoverage
 semanticdb
 skey
 smtt
-Sonatype
 substituters
 tailrec
 Taskfile

@@ -17,7 +17,7 @@ A change is done when `task check:strict` passes.
 
 Every commit goes through the same gate: the hooks in `.githooks` run it before each commit, and
 `.github/workflows/ci.yml` runs `task check:strict` on every push and pull request (the release workflow,
-`.github/workflows/release.yml`, runs it before it publishes a version tag to Maven Central).
+`.github/workflows/release.yml`, runs it before it makes the GitHub Release of a version tag).
 
 ## Tasks
 
